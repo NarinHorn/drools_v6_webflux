@@ -9,6 +9,7 @@ import reactor.core.publisher.Mono;
 
 @RestController
 @RequiredArgsConstructor
+@RequestMapping("/api/v1/authzs")
 public class AuthzController {
 
     private final AuthzService authzService;

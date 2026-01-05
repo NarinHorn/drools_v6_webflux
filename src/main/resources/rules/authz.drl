@@ -41,8 +41,8 @@ when
   $req : AccessRequest(
     httpMethod == "POST",
     path == "/vault/rotate",
-    attrs["department"] == "SECURITY",
-    attrs["clearance"] == "HIGH"
+    getDepartment() == "SECURITY",
+    getClearance() == "HIGH"
   )
 then
   $ctx.permit("ABAC: SECURITY + HIGH can rotate vault");
