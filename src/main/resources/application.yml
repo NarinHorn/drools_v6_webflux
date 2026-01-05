@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: drools_v6_webflux
+  r2dbc:
+    url: r2dbc:mariadb://localhost:3306/authz
+    username: app
+    password: app
+server:
+  port: 8081
+logging:
+  level:
+    web: info
+    org.drools: info
+    sql: info

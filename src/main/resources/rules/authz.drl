@@ -1,0 +1,63 @@
+package rules
+
+import com.hunesion.drools_v6_webflux.domain.AccessRequest
+import com.hunesion.drools_v6_webflux.domain.PolicyContext
+
+dialect "java"
+
+// -----------------------
+// RBAC: ADMIN can do anything under /admin
+// -----------------------
+rule "RBAC_ADMIN_all_admin_paths"
+when
+		$ctx : PolicyContext()
+		$req : AccessRequest(
+				path matches "^/admin(/.*)?$",
+				roles contains "ADMIN"
+		)
+then
+		$ctx.permit("RBAC: ADMIN allowed for /admin");
+end
+
+// RBAC: IT_USER can GET /it/**
+rule "RBAC_IT_read_it_paths"
+when
+  $ctx : PolicyContext()
+  $req : AccessRequest(
+    httpMethod == "GET",
+    path matches "^/it(/.*)?$",
+    roles contains "IT_USER"
+  )
+then
+  $ctx.permit("RBAC: IT_USER can read /it");
+end
+
+// -----------------------
+// ABAC: High clearance in SECURITY can POST /vault/rotate
+// -----------------------
+rule "ABAC_security_high_can_rotate_vault"
+when
+  $ctx : PolicyContext()
+  $req : AccessRequest(
+    httpMethod == "POST",
+    path == "/vault/rotate",
+    attrs["department"] == "SECURITY",
+    attrs["clearance"] == "HIGH"
+  )
+then
+  $ctx.permit("ABAC: SECURITY + HIGH can rotate vault");
+end
+
+// ABAC: deny guests explicitly for /vault/rotate (example of explicit deny precedence)
+// (If you add more rules later, consider salience to enforce ordering.)
+rule "ABAC_guest_denied_vault_rotate"
+salience 10
+when
+  $ctx : PolicyContext()
+  $req : AccessRequest(
+    path == "/vault/rotate",
+    roles contains "GUEST"
+  )
+then
+  $ctx.deny("ABAC: GUEST denied rotating vault");
+end
